@@ -10,8 +10,8 @@ package ua.chnu.koka.websecurity.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -25,16 +25,16 @@ import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 public class SecurityConfig {
-
-    private static final String BOOKS = "/api/v1/books/**";
 
     @Bean
     public static PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
-    // Task 5. Multi-user: access restrictions by role in the filter chain.
+    // Task 6. Access rules moved from the filter chain to @PreAuthorize annotations
+    // in BookController (method security is enabled by @EnableMethodSecurity).
     //  USER       - read books
     //  ADMIN      - read, create, update books
     //  SUPERADMIN - everything, including delete
@@ -44,13 +44,6 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(req -> req
                         .requestMatchers("/index.html").permitAll()
-                        .requestMatchers("/api/v1/books/hello/user").hasRole("USER")
-                        .requestMatchers("/api/v1/books/hello/admin").hasRole("ADMIN")
-                        .requestMatchers("/api/v1/books/hello/superadmin").hasRole("SUPERADMIN")
-                        .requestMatchers(HttpMethod.GET, BOOKS).hasAnyRole("USER", "ADMIN", "SUPERADMIN")
-                        .requestMatchers(HttpMethod.POST, BOOKS).hasAnyRole("ADMIN", "SUPERADMIN")
-                        .requestMatchers(HttpMethod.PUT, BOOKS).hasAnyRole("ADMIN", "SUPERADMIN")
-                        .requestMatchers(HttpMethod.DELETE, BOOKS).hasRole("SUPERADMIN")
                         .anyRequest().authenticated())
                 .httpBasic(Customizer.withDefaults());
         return http.build();

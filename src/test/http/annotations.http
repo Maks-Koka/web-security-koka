@@ -1,0 +1,51 @@
+### Task 6. Annotations (@PreAuthorize). Author: Koka Maksym Serhiiovych
+### users: user/user (USER), admin/admin (ADMIN), superadmin/superadmin (SUPERADMIN)
+
+### 1. USER -> @PreAuthorize("hasRole('USER')") -> 200
+GET http://localhost:8080/api/v1/books/hello/user
+Authorization: Basic user user
+
+### 2. ADMIN -> hasRole('USER') route -> 403
+GET http://localhost:8080/api/v1/books/hello/user
+Authorization: Basic admin admin
+
+### 3. ADMIN -> @PreAuthorize("hasRole('ADMIN')") -> 200
+GET http://localhost:8080/api/v1/books/hello/admin
+Authorization: Basic admin admin
+
+### 4. SUPERADMIN -> @PreAuthorize("hasRole('SUPERADMIN')") -> 200
+GET http://localhost:8080/api/v1/books/hello/superadmin
+Authorization: Basic superadmin superadmin
+
+### 5. USER -> hasAnyRole('ADMIN','SUPERADMIN') route -> 403
+GET http://localhost:8080/api/v1/books/hello/staff
+Authorization: Basic user user
+
+### 6. SUPERADMIN -> hasAnyRole('ADMIN','SUPERADMIN') route -> 200
+GET http://localhost:8080/api/v1/books/hello/staff
+Authorization: Basic superadmin superadmin
+
+### 7. USER -> route without annotation (only authenticated) -> 200
+GET http://localhost:8080/api/v1/books/hello/anybody
+Authorization: Basic user user
+
+### 8. USER reads all books -> 200
+GET http://localhost:8080/api/v1/books
+Authorization: Basic user user
+Accept: application/json
+
+### 9. ADMIN updates a book -> 200
+PUT http://localhost:8080/api/v1/books
+Authorization: Basic admin admin
+Content-Type: application/json
+
+{
+  "id": "1",
+  "title": "Kobzar (updated by admin)",
+  "author": "Taras Shevchenko",
+  "description": "Poetry collection, 1840"
+}
+
+### 10. ADMIN tries to delete a book -> 403 (only SUPERADMIN)
+DELETE http://localhost:8080/api/v1/books/2
+Authorization: Basic admin admin

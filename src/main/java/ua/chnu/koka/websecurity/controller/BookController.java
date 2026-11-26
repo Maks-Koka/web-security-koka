@@ -9,6 +9,7 @@ package ua.chnu.koka.websecurity.controller;
 */
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import ua.chnu.koka.websecurity.model.Book;
 import ua.chnu.koka.websecurity.service.BookService;
@@ -22,44 +23,63 @@ public class BookController {
 
     private final BookService bookService;
 
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'SUPERADMIN')")
     @GetMapping
     public List<Book> getAll() {
         return bookService.getAll();
     }
 
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'SUPERADMIN')")
     @GetMapping("/{id}")
     public Book getById(@PathVariable String id) {
         return bookService.getById(id);
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
     @PostMapping
     public Book create(@RequestBody Book book) {
         return bookService.create(book);
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
     @PutMapping
     public Book update(@RequestBody Book book) {
         return bookService.update(book);
     }
 
+    @PreAuthorize("hasRole('SUPERADMIN')")
     @DeleteMapping("/{id}")
     public void delete(@PathVariable String id) {
         bookService.delete(id);
     }
 
     //---------------- role check routes ----------------
+    @PreAuthorize("hasRole('USER')")
     @GetMapping("/hello/user")
     public String helloUser() {
         return "Hello, user!";
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/hello/admin")
     public String helloAdmin() {
         return "Hello, admin!";
     }
 
+    @PreAuthorize("hasRole('SUPERADMIN')")
     @GetMapping("/hello/superadmin")
     public String helloSuperadmin() {
         return "Hello, superadmin!";
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
+    @GetMapping("/hello/staff")
+    public String helloStaff() {
+        return "Hello, staff!";
+    }
+
+    @GetMapping("/hello/anybody")
+    public String helloAnybody() {
+        return "Hello, any authenticated user!";
     }
 }
