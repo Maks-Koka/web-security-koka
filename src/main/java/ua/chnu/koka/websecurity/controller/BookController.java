@@ -46,4 +46,20 @@ public class BookController {
     public void delete(@PathVariable String id) {
         bookService.delete(id);
     }
+
+    //---------------- role check routes ----------------
+    @GetMapping("/hello/user")
+    public String helloUser() {
+        return "Hello, user!";
+    }
+
+    @GetMapping("/hello/admin")
+    public String helloAdmin() {
+        return "Hello, admin!";
+    }
+
+    @GetMapping("/hello/superadmin")
+    public String helloSuperadmin() {
+        return "Hello, superadmin!";
+    }
 }
