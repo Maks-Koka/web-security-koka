@@ -1,0 +1,40 @@
+### Task 4. CSRF & Audit. Author: Koka Maksym Serhiiovych
+### CSRF protection is disabled in SecurityConfig, so POST/PUT/DELETE work for the http-client.
+### Every response contains audit fields: createdDate, createdBy, lastModifiedDate, lastModifiedBy, version.
+
+### 1. Show all
+GET http://localhost:8080/api/v1/books
+Authorization: Basic koka koka123
+Accept: application/json
+
+### 2. Read one
+GET http://localhost:8080/api/v1/books/1
+Authorization: Basic koka koka123
+Accept: application/json
+
+### 3. Create one (createdBy = koka)
+POST http://localhost:8080/api/v1/books
+Authorization: Basic koka koka123
+Content-Type: application/json
+
+{
+  "title": "Zakhar Berkut",
+  "author": "Ivan Franko",
+  "description": "Historical novel"
+}
+
+### 4. Update one (lastModifiedBy = koka, version + 1)
+PUT http://localhost:8080/api/v1/books
+Authorization: Basic koka koka123
+Content-Type: application/json
+
+{
+  "id": "2",
+  "title": "Tini zabutykh predkiv (updated)",
+  "author": "Mykhailo Kotsiubynskyi",
+  "description": "Novella, 1911"
+}
+
+### 5. Delete one
+DELETE http://localhost:8080/api/v1/books/3
+Authorization: Basic koka koka123

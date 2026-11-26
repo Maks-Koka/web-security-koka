@@ -10,15 +10,19 @@ package ua.chnu.koka.websecurity.model;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@EqualsAndHashCode(callSuper = false, of = "id")
+@ToString(callSuper = true)
 @Document("books")
-public class Book {
+public class Book extends Auditable {
     @Id
     private String id;
     private String title;
