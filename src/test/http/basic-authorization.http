@@ -1,0 +1,76 @@
+### Task 3. Basic Authorization. Author: Koka Maksym Serhiiovych
+### user: koka / koka123
+
+### 1. GET all books
+GET http://localhost:8080/api/v1/books
+Authorization: Basic koka koka123
+Accept: application/json
+
+### 2. GET book 1
+GET http://localhost:8080/api/v1/books/1
+Authorization: Basic koka koka123
+Accept: application/json
+
+### 3. GET book 2
+GET http://localhost:8080/api/v1/books/2
+Authorization: Basic koka koka123
+Accept: application/json
+
+### 4. CREATE book
+POST http://localhost:8080/api/v1/books
+Authorization: Basic koka koka123
+Content-Type: application/json
+
+{
+  "title": "Zakhar Berkut",
+  "author": "Ivan Franko",
+  "description": "Historical novel"
+}
+
+### 5. CREATE another book
+POST http://localhost:8080/api/v1/books
+Authorization: Basic koka koka123
+Content-Type: application/json
+
+{
+  "title": "Kaidasheva simia",
+  "author": "Ivan Nechui-Levytskyi",
+  "description": "Social novella"
+}
+
+### 6. UPDATE book 1
+PUT http://localhost:8080/api/v1/books
+Authorization: Basic koka koka123
+Content-Type: application/json
+
+{
+  "id": "1",
+  "title": "Kobzar (updated)",
+  "author": "Taras Shevchenko",
+  "description": "Poetry collection, 1840"
+}
+
+### 7. UPDATE book 2
+PUT http://localhost:8080/api/v1/books
+Authorization: Basic koka koka123
+Content-Type: application/json
+
+{
+  "id": "2",
+  "title": "Tini zabutykh predkiv (updated)",
+  "author": "Mykhailo Kotsiubynskyi",
+  "description": "Novella, 1911"
+}
+
+### 8. DELETE book 3
+DELETE http://localhost:8080/api/v1/books/3
+Authorization: Basic koka koka123
+
+### 9. GET all books after changes
+GET http://localhost:8080/api/v1/books
+Authorization: Basic koka koka123
+Accept: application/json
+
+### 10. GET index page
+GET http://localhost:8080/index.html
+Authorization: Basic koka koka123
