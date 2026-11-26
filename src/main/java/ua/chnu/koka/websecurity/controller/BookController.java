@@ -11,6 +11,7 @@ package ua.chnu.koka.websecurity.controller;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import ua.chnu.koka.websecurity.model.AuditNote;
 import ua.chnu.koka.websecurity.model.Book;
 import ua.chnu.koka.websecurity.service.BookService;
 
@@ -51,6 +52,20 @@ public class BookController {
     @DeleteMapping("/{id}")
     public void delete(@PathVariable String id) {
         bookService.delete(id);
+    }
+
+    //---------------- audit notes (Task 10) ----------------
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
+    @GetMapping("/audit")
+    public List<AuditNote> getAuditNotes() {
+        return bookService.getAll().stream().map(AuditNote::of).toList();
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
+    @GetMapping("/{id}/audit")
+    public AuditNote getAuditNote(@PathVariable String id) {
+        Book book = bookService.getById(id);
+        return book == null ? null : AuditNote.of(book);
     }
 
     //---------------- role check routes ----------------

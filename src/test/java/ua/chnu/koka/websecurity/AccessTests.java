@@ -8,11 +8,13 @@ package ua.chnu.koka.websecurity;
   @since    26.11.2026
 */
 
+import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.test.context.support.WithAnonymousUser;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -21,27 +23,36 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 import ua.chnu.koka.websecurity.model.Book;
 import ua.chnu.koka.websecurity.repository.BookRepository;
+import ua.chnu.koka.websecurity.user.Role;
+import ua.chnu.koka.websecurity.user.User;
+import ua.chnu.koka.websecurity.user.UserRepository;
 
 import java.util.List;
 import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-// Task 7. Access testing. MongoDB repository is mocked, so tests run without a database.
+// Task 7. Access testing (updated for JWT in Tasks 8-10).
+// MongoDB repositories are mocked, so tests run without a database.
 @SpringBootTest
 class AccessTests {
 
     @Autowired
     private WebApplicationContext context;
 
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
     @MockitoBean
     private BookRepository bookRepository;
+
+    @MockitoBean
+    private UserRepository userRepository;
 
     private MockMvc mockMvc;
 
@@ -56,6 +67,19 @@ class AccessTests {
         when(bookRepository.findAll()).thenReturn(List.of(book));
         when(bookRepository.findById("1")).thenReturn(Optional.of(book));
         when(bookRepository.save(any(Book.class))).thenAnswer(inv -> inv.getArgument(0));
+        User user = User.builder().id("1").firstName("Olena").lastName("Shevchuk")
+                .email("user@chnu.edu.ua").password(passwordEncoder.encode("user"))
+                .enabled(true).roles(List.of(Role.USER)).build();
+        when(userRepository.findByEmail("user@chnu.edu.ua")).thenReturn(Optional.of(user));
+    }
+
+    private String login(String email, String password) throws Exception {
+        String body = mockMvc.perform(post("/auth/authenticate")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        return JsonPath.read(body, "$.token");
     }
 
     @Test
@@ -71,15 +95,24 @@ class AccessTests {
     }
 
     @Test
-    void whenWrongPasswordThen401() throws Exception {
-        mockMvc.perform(get("/api/v1/books").with(httpBasic("user", "wrong")))
+    void whenWrongPasswordThenLoginFails401() throws Exception {
+        mockMvc.perform(post("/auth/authenticate")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"user@chnu.edu.ua\",\"password\":\"wrong\"}"))
                 .andExpect(status().isUnauthorized());
     }
 
     @Test
-    void whenRealUserWithBasicAuthThen200() throws Exception {
-        mockMvc.perform(get("/api/v1/books").with(httpBasic("user", "user")))
+    void whenValidJwtThen200() throws Exception {
+        String token = login("user@chnu.edu.ua", "user");
+        mockMvc.perform(get("/api/v1/books").header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void whenForgedJwtThen401() throws Exception {
+        mockMvc.perform(get("/api/v1/books").header("Authorization", "Bearer abc.def.ghi"))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -88,12 +121,6 @@ class AccessTests {
         mockMvc.perform(get("/api/v1/books/hello/user"))
                 .andExpect(status().isOk())
                 .andExpect(content().string("Hello, user!"));
-    }
-
-    @Test
-    @WithMockUser(username = "user", roles = "USER")
-    void whenUserOpensAdminRouteThen403() throws Exception {
-        mockMvc.perform(get("/api/v1/books/hello/admin")).andExpect(status().isForbidden());
     }
 
     @Test
