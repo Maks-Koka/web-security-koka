@@ -1,0 +1,33 @@
+### Task 2. HTTP-requests (CRUD). Author: Koka Maksym Serhiiovych
+
+### 1. GET all books
+GET http://localhost:8080/api/v1/books
+Accept: application/json
+
+### 2. GET one book
+GET http://localhost:8080/api/v1/books/2
+Accept: application/json
+
+### 3. CREATE one book
+POST http://localhost:8080/api/v1/books
+Content-Type: application/json
+
+{
+  "title": "Zakhar Berkut",
+  "author": "Ivan Franko",
+  "description": "Historical novel"
+}
+
+### 4. UPDATE one book
+PUT http://localhost:8080/api/v1/books
+Content-Type: application/json
+
+{
+  "id": "1",
+  "title": "Kobzar (updated)",
+  "author": "Taras Shevchenko",
+  "description": "Poetry collection, 1840"
+}
+
+### 5. DELETE one book
+DELETE http://localhost:8080/api/v1/books/3
